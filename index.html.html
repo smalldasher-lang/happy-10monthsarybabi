@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Happy 10th Monthsary</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- React and ReactDOM (UMD) -->
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.development.min.js"></script>
+  <script crossorigin src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.development.min.js"></script>
+  <!-- Babel for JSX -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.25.6/babel.min.js"></script>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#C14769',
+            secondary: '#F9D5E5',
+            background: '#FFF8F9',
+            accent: '#EFD3DA',
+            letterText: '#6B3A4A'
+          },
+          fontFamily: {
+            cursive: ['"Great Vibes"', 'cursive'],
+            body: ['"Nunito"', 'sans-serif']
+          },
+          boxShadow: {
+            softGlow: '0 18px 50px rgba(193, 71, 105, 0.20)'
+          },
+          keyframes: {
+            floaty: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-10px)' }
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(14px)' },
+              '100%': { opacity: '1', transform: 'translateY(0px)' }
+            },
+            rise: {
+              '0%': { transform: 'translateY(0) rotate(0deg) scale(0.9)', opacity: '0' },
+              '10%': { opacity: '0.6' },
+              '100%': { transform: 'translateY(-120vh) rotate(360deg) scale(1.35)', opacity: '0' }
+            },
+            shimmer: {
+              '0%': { backgroundPosition: '0% 50%' },
+              '100%': { backgroundPosition: '100% 50%' }
+            }
+          },
+          animation: {
+            floaty: 'floaty 5s ease-in-out infinite',
+            fadeUp: 'fadeUp 800ms ease-out both',
+            rise: 'rise 10s linear infinite',
+            shimmer: 'shimmer 8s ease-in-out infinite'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #FFF8F9;
+      overflow-x: hidden;
+      font-family: Nunito, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .paper-texture {
+      background-image:
+        radial-gradient(rgba(193, 71, 105, 0.05) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .heart-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .heart {
+      position: absolute;
+      bottom: -12vh;
+      color: rgba(193, 71, 105, 0.14);
+      will-change: transform, opacity;
+      animation-name: rise;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+      filter: blur(0.2px);
+    }
+    .focus-ring:focus {
+      outline: none;
+      box-shadow: 0 0 0 4px rgba(249, 213, 229, 0.9), 0 0 0 7px rgba(193, 71, 105, 0.25);
+    }
+  </style>
+</head>
+<body class="paper-texture">
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useEffect, useMemo, useRef, useState } = React;
+    function HeartBackground() {
+      const [hearts, setHearts] = useState([]);
+      useEffect(() => {
+        let isMounted = true;
+        function spawnOneHeart() {
+          const id = crypto?.randomUUID ? crypto.randomUUID() : String(Math.random());
+          const left = Math.random() * 100;
+          const size = Math.random() * 22 + 12;         // 12px - 34px
+          const duration = Math.random() * 8 + 10;      // 10s - 18s
+          const delay = Math.random() * 2;              // 0s - 2s
+          const opacity = Math.random() * 0.18 + 0.08;  // subtle
+          const heart = { id, left, size, duration, delay, opacity };
+          if (!isMounted) return;
+          setHearts(current => [...current, heart]);
+          window.setTimeout(() => {
+            if (!isMounted) return;
+            setHearts(current => current.filter(h => h.id !== id));
+          }, Math.ceil((duration + delay) * 1000) + 300);
+        }
+        const interval = window.setInterval(spawnOneHeart, 700);
+        for (let i = 0; i < 12; i++) spawnOneHeart();
+        return () => {
+          isMounted = false;
+          window.clearInterval(interval);
+        };
+      }, []);
+      return (
+        <div className="heart-layer" aria-hidden="true">
+          {hearts.map(h => (
+            <div
+              key={h.id}
+              className="heart"
+              style={{
+                left: h.left + 'vw',
+                fontSize: h.size + 'px',
+                animationDuration: h.duration + 's',
+                animationDelay: h.delay + 's',
+                opacity: h.opacity
+              }}
+            >
+              ♥
+            </div>
+          ))}
+        </div>
+      );
+    }
+    function ReadMoreButton({ onClick }) {
+      return (
+        <button
+          type="button"
+          onClick={onClick}
+          className="focus-ring group inline-flex items-center gap-3 rounded-full bg-primary px-7 py-3 text-white shadow-softGlow transition-transform duration-300 hover:-translate-y-0.5 hover:bg-[#b43f61]"
+        >
+          <span className="font-semibold tracking-wide">Read More</span>
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            className="h-5 w-5 transition-transform duration-300 group-hover:translate-y-0.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 5v14"></path>
+            <path d="M19 12l-7 7-7-7"></path>
+          </svg>
+        </button>
+      );
+    }
+    function PhotoGrid() {
+      // USER INSTRUCTION: Replace these URLs any time you want.
+      const photos = useMemo(() => ([
+        { src: "https://i.postimg.cc/50ZGtMBv/babii.jpg", alt: "Photo 1" },
+        { src: "https://i.postimg.cc/tJcgJJrp/cutiee.jpg", alt: "Photo 2" },
+        { src: "https://i.postimg.cc/T3gP2Rn3/0a2b7f50-898f-4127-b908-3616b6b03acc.jpg", alt: "Photo 3" }
+      ]), []);
+      return (
+        <div className="mx-auto mb-10 grid w-full max-w-4xl grid-cols-1 items-center justify-center gap-6 px-2 md:grid-cols-3 md:px-4">
+          {/* Left */}
+          <div className="group relative mx-auto h-48 w-48 md:h-56 md:w-56">
+            <div className="absolute inset-0 -rotate-3 rounded-2xl border-4 border-secondary transition-transform duration-300 group-hover:rotate-0"></div>
+            <img
+              src={photos[0].src}
+              alt={photos[0].alt}
+              className="relative h-full w-full rounded-2xl object-cover shadow-lg transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+          {/* Center (featured) */}
+          <div className="group relative z-10 mx-auto h-56 w-56 md:-mt-10 md:h-64 md:w-64">
+            <div className="absolute inset-0 rotate-2 rounded-2xl border-4 border-primary/30 transition-transform duration-300 group-hover:rotate-0"></div>
+            <img
+              src={photos[1].src}
+              alt={photos[1].alt}
+              className="relative h-full w-full rounded-2xl object-cover shadow-xl transition-transform duration-500 group-hover:scale-110"
+              loading="lazy"
+            />
+            <div className="absolute -bottom-6 left-1/2 -translate-x-1/2 rounded-full bg-white p-2 shadow-md">
+              <span className="text-2xl text-primary" aria-hidden="true">❤️</span>
+            </div>
+          </div>
+          {/* Right */}
+          <div className="group relative mx-auto h-48 w-48 md:h-56 md:w-56">
+            <div className="absolute inset-0 rotate-3 rounded-2xl border-4 border-secondary transition-transform duration-300 group-hover:rotate-0"></div>
+            <img
+              src={photos[2].src}
+              alt={photos[2].alt}
+              className="relative h-full w-full rounded-2xl object-cover shadow-lg transition-transform duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      );
+    }
+    function LetterCard({ children, variant = "default" }) {
+      const base = "w-full max-w-5xl rounded-3xl border border-white bg-white/85 backdrop-blur-md shadow-softGlow overflow-hidden";
+      const topStripe = (
+        <div className="h-2 w-full bg-gradient-to-r from-pink-200 via-primary to-pink-200"></div>
+      );
+      if (variant === "featured") {
+        return (
+          <div className={base}>
+            <div className="h-2 w-full bg-gradient-to-r from-secondary via-primary/70 to-secondary bg-[length:200%_200%] animate-shimmer"></div>
+            <div className="p-8 md:p-12">{children}</div>
+          </div>
+        );
+      }
+      return (
+        <div className={base}>
+          {topStripe}
+          <div className="p-8 md:p-12">{children}</div>
+        </div>
+      );
+    }
+    function App() {
+      const pageTwoRef = useRef(null);
+      const scrollToPageTwo = () => {
+        pageTwoRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      return (
+        <div className="relative z-10 min-h-screen text-letterText">
+          <HeartBackground />
+          {/* PAGE 1 */}
+          <section className="min-h-screen px-4 py-10 md:py-14">
+            <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col items-center justify-center">
+              <LetterCard>
+                <header className="text-center">
+                  <div className="mx-auto mb-4 inline-flex items-center justify-center">
+                    <span className="text-4xl text-primary/90 animate-floaty" aria-hidden="true">♥</span>
+                  </div>
+                  <h1 className="font-cursive text-5xl leading-tight text-primary md:text-7xl animate-floaty">
+                    Happy 10th Monthsary
+                  </h1>
+                  <p className="mt-2 font-body text-sm uppercase tracking-[0.35em] text-letterText/60">
+                    BABII KOOO!
+                  </p>
+                  <p className="mt-4 font-body text-letterText/70">
+                    — Celebrating us, always —
+                  </p>
+                </header>
+                <div className="mt-10">
+                  <PhotoGrid />
+                </div>
+                <div className="mx-auto mt-2 max-w-3xl space-y-5 text-left font-body text-lg leading-relaxed text-letterText/95">
+                  <p className="text-xl md:text-2xl font-semibold text-primary/90">
+                    Hi my babiii,
+                  </p>
+                  <p>
+                    I just want to say thank you for everything these past 10 months.
+                  </p>
+                  <p>
+                    thank you for always being there for me even when im not in the best mood sometimes. you always try to understand me and you never gave up on me, and i really appreciate that so much
+                  </p>
+                  <p>
+                    these past months with you made me really happy. the laughs, the small talks, the random moments we have together, they all mean a lot to me. sometimes i dont know how to say it properly but i want you to know that you are really important to me.
+                  </p>
+                </div>
+                <div className="mt-10 flex items-center justify-center">
+                  <ReadMoreButton onClick={scrollToPageTwo} />
+                </div>
+                <div className="mt-6 text-center text-sm text-letterText/55">
+                  Tip: Scroll down anytime to read the rest.
+                </div>
+              </LetterCard>
+            </div>
+          </section>
+          {/* PAGE 2 (SCROLL DESTINATION) */}
+          <section ref={pageTwoRef} className="min-h-screen px-4 pb-16 pt-14 md:pt-16">
+            <div className="mx-auto flex min-h-[calc(100vh-4rem)] max-w-6xl flex-col items-center justify-center">
+              <LetterCard variant="featured">
+                <div className="text-center">
+                  <h2 className="font-cursive text-5xl text-primary md:text-6xl animate-fadeUp">
+                    For You, Always
+                  </h2>
+                  <p className="mt-3 font-body text-letterText/65 animate-fadeUp" style={{ animationDelay: "80ms" }}>
+                    The part I want you to remember the most.
+                  </p>
+                </div>
+                <div className="mx-auto mt-10 max-w-3xl space-y-6 rounded-2xl border border-secondary bg-secondary/20 p-7 md:p-10 animate-fadeUp" style={{ animationDelay: "160ms" }}>
+                  <p className="font-body text-lg md:text-xl leading-relaxed">
+                    im thankful for your patience, your love, and all the effort you give in our relationship. not everything is perfect but we still choose each other everyday and that means a lot to me
+                  </p>
+                  <p className="font-body text-lg md:text-xl leading-relaxed">
+                    i hope we keep making more memories together, more laughs, more late night talks and more time with each other. thank you for staying with me and for loving me
+                  </p>
+                </div>
+                <footer className="mt-10 border-t border-secondary/60 pt-8 text-center">
+                  <p className="font-cursive text-4xl text-primary md:text-5xl animate-fadeUp" style={{ animationDelay: "240ms" }}>
+                    I appreciate you so much.
+                  </p>
+                  <p className="mt-2 font-body text-lg tracking-wide text-letterText/80 animate-fadeUp" style={{ animationDelay: "320ms" }}>
+                    Always remember that.
+                  </p>
+                  <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                    <a
+                      href="#"
+                      onClick={(event) => { event.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                      className="focus-ring rounded-full bg-white px-6 py-2 text-sm font-semibold text-primary shadow-sm transition hover:bg-secondary/40"
+                    >
+                      Back to top
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        // Small heart burst (DOM-only, no external assets)
+                        const burstCount = 18;
+                        for (let i = 0; i < burstCount; i++) {
+                          const node = document.createElement("div");
+                          node.textContent = "♥";
+                          node.style.position = "fixed";
+                          node.style.left = (Math.random() * 100) + "vw";
+                          node.style.top = (80 + Math.random() * 15) + "vh";
+                          node.style.zIndex = "50";
+                          node.style.fontSize = (16 + Math.random() * 18) + "px";
+                          node.style.color = "rgba(193, 71, 105, 0.35)";
+                          node.style.pointerEvents = "none";
+                          node.style.transition = "transform 900ms ease, opacity 900ms ease";
+                          document.body.appendChild(node);
+                          requestAnimationFrame(() => {
+                            node.style.transform = "translateY(-140px) rotate(" + (Math.random() * 220 - 110) + "deg) scale(1.25)";
+                            node.style.opacity = "0";
+                          });
+                          setTimeout(() => node.remove(), 950);
+                        }
+                      }}
+                      className="focus-ring rounded-full bg-primary px-6 py-2 text-sm font-semibold text-white shadow-softGlow transition hover:bg-[#b43f61]"
+                    >
+                      Tap for extra love
+                    </button>
+                  </div>
+                </footer>
+              </LetterCard>
+            </div>
+          </section>
+        </div>
+      );
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
